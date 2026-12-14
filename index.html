@@ -1058,7 +1058,7 @@ function SundriVoice(btn){
     if(ss.speaking&&n>SD.speakUntil+4000){if(++E.ttsBad>=2){try{ss.cancel()}catch(e){}E.ttsBad=0;note('stuck voice cleared')}}else E.ttsBad=0}
    if(document.visibilityState==='visible')lock();
    if(SD.await&&SD.await.t&&n>SD.await.t+60000){SD.await=null;note('old question dropped')}
-   if(E.state==='starting'){if(n-E.stAt>7000){E.fails++;kill();schedule(300);note('microphone start retried')}}
+   if(E.state==='starting'){if(n-E.stAt>3000){E.fails++;kill();schedule(300);note('microphone start retried')}}
    else if(E.state==='waiting'){if(!E.tm){schedule(0);note('microphone restarted')}}
    else if(E.state==='idle'){schedule(0);note('microphone restarted')}
    else if(E.state==='listening'){
