@@ -3,7 +3,7 @@
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;font:13px sans-serif;padding:8px 10px';(document.body||document.documentElement).appendChild(d)}d.textContent='Problem: '+(e.message||'script error')+' – please use the latest Chrome and refresh'}catch(x){}});</script>
 <title>Simple – Voice Based Business Assistant</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f9a55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f9a55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root,[data-theme=fresh]{--bg:#f1f7ef;--card:#fff;--fg:#14301f;--mu:#5d7366;--bd:#d6e4d3;--ac:#1f9a55;--onac:#fff;--ac2:#ff9f1c;--g1:#168a4a;--g2:#7cc94a;--sh:0 2px 10px rgba(20,60,30,.10)}
 [data-theme=indigo]{--bg:#fff6e8;--card:#fff;--fg:#1d1a4a;--mu:#6a668f;--bd:#ecdfc6;--ac:#2d2f86;--onac:#fff;--ac2:#f28c28;--g1:#2d2f86;--g2:#7b5ce0;--sh:0 2px 10px rgba(45,47,134,.12)}
@@ -92,6 +92,12 @@ tr.hdr td{font-size:11px;color:var(--mu)}
 <section id="v-items" class="view" hidden>
  <div class="card"><b>Rates · ದರ ಪಟ್ಟಿ</b><div class="sm">Say “ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ಎಷ್ಟಮ್ಮ” to hear a rate, then “ಕೆಜಿ 40” to change it.</div>
   <div class="row wrap"><button id="rvw" class="pri">🔊 Read all rates</button></div></div>
+ <div class="card"><b>🎤 Say it here · ಇಲ್ಲಿ ಹೀಗೆ ಹೇಳಿ</b>
+  <div class="sm">This page does database work only (bill talk is ignored here). Begin with “ಸುಂದ್ರಿ”.</div>
+  <ul class="sm" style="margin:6px 0 0 16px;padding:0">
+   <li><b>Add a new item:</b> “ಸುಂದ್ರಿ add new item kiwi” (or “ಹೊಸ ಐಟಂ ಕಿವಿ”) – she asks the price, then per kg or per piece, then “ಹೌದು”. In one go: “add new item kiwi 120 per kg”.</li>
+   <li><b>Change an existing price:</b> “ಈರುಳ್ಳಿ ರೇಟ್ 40” or “onion rate 40” or just “onion 40” – she asks “ಹೌದಾ?” – say “ಹೌದು”. Say “ಹಿಂದಿನ ರೇಟ್” to go back.</li>
+   <li><b>Ask a price:</b> “ಈರುಳ್ಳಿ ಎಷ್ಟು?” · <b>Read all:</b> “ದರ ಪರಿಶೀಲಿಸು” · <b>Remove an item:</b> “delete kiwi” (she confirms).</li></ul></div>
  <div class="card" id="ilist"></div>
  <div class="card"><b id="ititle">Add item</b>
   <div class="row"><input id="in-en" placeholder="English name"><input id="in-kn" placeholder="ಕನ್ನಡ ಹೆಸರು"></div>
@@ -117,7 +123,7 @@ tr.hdr td{font-size:11px;color:var(--mu)}
   <div class="sm">Every word Sundri understands, grouped by command. Add your own word for any command – she learns it straight away and remembers it.</div>
   <div class="row"><input id="dword" placeholder="New word (Kannada or English, one word)" autocomplete="off"></div><div class="row"><select id="dgrp" style="flex:1;min-width:0"></select><button id="dadd" class="pri">＋ Add</button></div>
   <div id="dmsg" class="sm" role="status"></div>
-  <div class="row"><input id="dsearch" placeholder="🔎 Search a word or command" autocomplete="off"></div></div>
+  <div class="row"><select id="dit" style="flex:1;min-width:0"></select></div><div class="row"><input id="diw" placeholder="Another name for that item (e.g. ಉಳ್ಳಾಗಡ್ಡಿ)" autocomplete="off"><button id="diadd">＋ Name</button></div><div class="row"><input id="dsearch" placeholder="🔎 Search a word or command" autocomplete="off"></div></div>
  <div id="dlist"></div>
 </section>
 <section id="v-guide" class="view guide" hidden>
@@ -240,15 +246,28 @@ tr.hdr td{font-size:11px;color:var(--mu)}
 <li><b>Next customer:</b> ಹೊಸದು · ನೆಕ್ಸ್ಟ್ · ಹೊಸ ಬಿಲ್ · ಮುಂದೆ · next · new bill.</li>
 <li><b>Who owes money:</b> <code>ಯಾರ್ಯಾರಿಗೆ ಸಾಲ ಇದೆ</code> · <code>ಸಾಲದ ಪಟ್ಟಿ</code> · <code>ಬಾಕಿ ಯಾರಿಗೆ</code> · <code>ಉದ್ರಿ ಲಿಸ್ಟ್</code> · <code>who owes money</code> · <code>credit list</code> · <code>show creditors</code>. She reads the names with the amounts and also writes them on screen. For one person: <code>ರಮೇಶ್ ಎಷ್ಟು ಬಾಕಿ</code>.</li></ul></details>
 
+<details open><summary>One page, one job · ಒಂದು ಪುಟ, ಒಂದು ಕೆಲಸ</summary>
+<p>Sundri only does the work of the page you are on. Anything meant for another page is ignored and she tells you where it belongs. Page changes (“ಬಿಲ್ಲಿಂಗ್‌ಗೆ ಹೋಗು”, “open database”, “records”, “dictionary”) always work.</p>
+<table class="gt" style="width:100%;border-collapse:collapse;font-size:13px" border="1" cellpadding="4"><tr><td>🧾 Billing</td><td>items and quantities, price bargaining, total, remove / change a line, undo, clear, next bill, credit bill (<i>ಉದ್ರಿ ರಮೇಶ್</i>)</td></tr>
+<tr><td>🥬 Database</td><td>add a new item, change a price, ask a price, read all rates, go back one price (<i>ಹಿಂದಿನ ರೇಟ್</i> / undo), delete an item</td></tr>
+<tr><td>📊 Records</td><td>earnings and reports (<i>ಇವತ್ತು ಎಷ್ಟು</i>), credit balances and payments (<i>ರಮೇಶ್ 200 ಕೊಟ್ಟ</i>), who owes, delete a credit account</td></tr>
+<tr><td>📚 Dictionary · 📖 Guide</td><td>words and help; plus system check, self test, theme, language, print, CSV, backup (they open the right page themselves)</td></tr></table></details>
+
+<details open><summary>Database – how to say it · ಡೇಟಾಬೇಸ್ ಹೇಗೆ ಹೇಳಬೇಕು</summary><ul>
+<li><b>Add a new item:</b> <code>ಸುಂದ್ರಿ add new item kiwi</code> or <code>ಹೊಸ ಐಟಂ ಕಿವಿ</code> – she asks the price, then per kg or per piece, then “ಹೌದು”. In one go: <code>add new item kiwi 120 per kg</code>.</li>
+<li><b>Change an existing price:</b> <code>ಈರುಳ್ಳಿ ರೇಟ್ 40</code>, <code>onion rate 40</code> or just <code>onion 40</code> – she asks to confirm, say “ಹೌದು”. <code>ಹಿಂದಿನ ರೇಟ್</code> or <code>undo</code> goes back to the previous price.</li>
+<li><b>Ask / read:</b> <code>ಈರುಳ್ಳಿ ಎಷ್ಟು?</code> · <code>ದರ ಪರಿಶೀಲಿಸು</code> (reads every rate; <code>ಸಾಕು</code> stops). <b>Remove an item:</b> <code>delete kiwi</code> (she confirms).</li></ul></details>
+
 <details><summary>Dictionary · ಪದಕೋಶ – teach Sundri your own words</summary><ul>
 <li>Open the <b>📚 Dictionary</b> tab (or say <code>dictionary</code> / <code>ಪದಕೋಶ ತೆರೆ</code>). Every command is listed with the words Sundri already understands.</li>
 <li><b>Add a word:</b> type one word, pick the command it should mean (for example “Open Billing tab” or “Call Sundri”), press <b>＋ Add</b>. She understands it from that moment and remembers it after you close the page. Your own words appear in colour with a ✕ to remove them.</li>
 <li><b>Name for Sundri:</b> if your phone keeps mishearing her name, add what it writes under “Call Sundri”.</li>
 <li><b>Search:</b> type any word in the search box to see which command it belongs to.</li>
 <li>A word that already means something else is refused, so commands never clash. Your words are included in <b>Backup</b> and <b>Restore</b>.</li>
+<li><b>Item names:</b> the last card lists every database item with the other names Sundri knows for it. When she is unsure of a word (for example <i>tamato</i>) she asks “tomato?”; after you say <b>ಹೌದು</b> the word is added there as another name for that item – coloured, with a ✕ to remove it – and next time she bills it straight away. You can also add a name yourself with “＋ Name”.</li>
 <li><b>Learns by asking:</b> if the phone hears a word that sounds close to a command (for example “building” instead of “billing”), Sundri asks once – <i>“Did you mean billing?”</i>. Say <b>ಹೌದು / yes</b> and she does it and remembers that word. Say <b>ಬೇಡ / no</b> and she drops it and will not ask about that word again.</li></ul></details>
 
-<details><summary>If Sundri stops listening · ಸುಂದ್ರಿ ಸುಮ್ಮನಾದರೆ</summary><p>Sundri checks herself every second. If the microphone or her voice gets stuck she restarts it automatically – you do not need to press Stop and Start. The small line under the heard text says what she repaired. If the phone itself blocks the microphone, a red message tells you why.</p></details>
+<details><summary>If Sundri stops listening · ಸುಂದ್ರಿ ಸುಮ್ಮನಾದರೆ</summary><p>After you press Start she listens continuously: every time the phone ends a listening session, a new one starts at once. Every second she checks herself – if the microphone or her voice gets stuck she repairs it, so you never need to press Stop and Start. The small line under the heard text says what she repaired. Only a blocked microphone permission switches her off, and a red message says so.</p></details>
 
 <details><summary>7 · If something goes wrong · ತೊಂದರೆ ಆದರೆ</summary>
 <ul><li><b>Red flash:</b> she did not understand. Say it again, a little slower, and start with “ಸುಂದ್ರಿ”.</li>
@@ -398,10 +417,10 @@ function readNum(tk,i){let acc=0,cur=null,j=i;
  return{v:acc+(cur||0),end:j}}
 /* ===== M7 State, prior and ranker ===== */
 const arr=k=>{const v=Store.get(k,[]);return Array.isArray(v)?v:[]},obj=k=>{const v=Store.get(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
-const S={bill:cleanLines(arr('bill')),freq:obj('freq'),log:arr('log'),cat:cleanCat(arr('cat')),bills:cleanBills(arr('bills')),dues:cleanDues(obj('dues')),settled:arr('settled'),learn:obj('learn'),dict:obj('dict'),conv:arr('conv'),auto:obj('auto'),notes:[],excl:[],paidMan:null,qalt:{},undo:[],pend:[]};
+const S={bill:cleanLines(arr('bill')),freq:obj('freq'),log:arr('log'),cat:cleanCat(arr('cat')),bills:cleanBills(arr('bills')),dues:cleanDues(obj('dues')),settled:arr('settled'),learn:obj('learn'),dict:obj('dict'),names:obj('names'),conv:arr('conv'),auto:obj('auto'),notes:[],excl:[],paidMan:null,qalt:{},undo:[],pend:[]};
 if(!S.cat.length)S.cat=DEF.map(([en,kn,unit,rs,al])=>({id:en,en,kn,unit,rs,al}));
 buildItems();
-const save=()=>{if(TESTING)return;if(!['bill','freq','log','cat','bills','dues','settled','learn','dict','conv','auto'].map(k=>Store.set(k,S[k])).every(Boolean))say('⚠ Storage full/blocked – export a backup!',1)};
+const save=()=>{if(TESTING)return;if(!['bill','freq','log','cat','bills','dues','settled','learn','dict','names','conv','auto'].map(k=>Store.set(k,S[k])).every(Boolean))say('⚠ Storage full/blocked – export a backup!',1)};
 /* posterior P(item|heard) = softmax(score/T), T=0.06 */
 function rank(key){const mf=Math.max(0,...Object.values(S.freq).map(v=>finite(v))),md=CFG.lang,qs=stems(key);
  const r=ITEMS.map(it=>{let s=0;for(const o of it.keys){const w=(md==='mix'||md===o.s?1:.96);for(const q of qs){const v=isim(q,o.k)*w;if(v>s)s=v}}const p=(1+finite(S.freq[it.id]))/(1+mf);return{item:it,sim:s,score:s*(.92+.08*p)}}).sort((a,b)=>b.score-a.score);
@@ -428,7 +447,7 @@ function analyse(segs){
    ev.push({y:'q',n:r.v,u:null});i=j;continue}
   if(!isW(t)){i++;continue}
   let best=null;
-  for(let n=1;n<=Math.min(3,tk.length-i);n++){const sp=tk.slice(i,i+n);if(!sp.every(isW))break;const kj=sp.map(x=>x.key).join(''),r=rank(kj);r.key=kj;if(n===1||(r[0].sim>=.9&&r[0].sim>best.s))best={s:r[0].sim,n,r}}
+  for(let n=1;n<=Math.min(3,tk.length-i);n++){const sp=tk.slice(i,i+n);if(!sp.every(isW))break;const kj=sp.map(x=>x.key).join(''),r=rank(kj);r.key=kj;r.raw=sp.map(x=>x.raw).join(' ');if(n===1||(r[0].sim>=.9&&r[0].sim>best.s))best={s:r[0].sim,n,r}}
   if(best&&best.r[0].sim>=AMIN){ev.push({y:'i',r:best.r});i+=best.n}else i++}
  /* pairing: greedy state machine handles "ondu kg tomato" and "tomato ondu kg"; amounts → price (follows item) or total (bargain) */
  const men=[],totals=[];let pi=null,li=null,pq=null,pp=[];
@@ -838,11 +857,12 @@ function ack(k,...a){const m=RP[k](...a),bad=BADK.includes(k),q=QK.includes(k);S
 /* ===== M21 Sundri actions: billing, credit, database, ledger, records ===== */
 function putLine(it,q,price){const e=S.bill.find(l=>l.id===it.id),keep=!price&&e&&e.fix==null&&e.paise!==e.db?e.paise:null;setLine(it,q,price||keep,'m');SD.focus=it.id;return S.bill.find(l=>l.id===it.id)}
 function applyLine(it,st,pi,more){const e=S.bill.find(l=>l.id===it.id),qq=more&&e&&e.k===st.k?e.q+st.q:st.q,l=putLine(it,{k:st.k,q:qq},pi.rate);if(pi.fix!=null){l.fix=pi.fix;l.ovr=true}S.paidMan=null;return l}
-function learnKey(it,key){if(key&&!it.keys.some(o=>o.k===key)){it.keys.push({k:key,s:'en'});S.learn[it.id]=((S.learn[it.id]||[]).concat(key)).slice(-20)}}
+function learnKey(it,key,raw){if(key&&!it.keys.some(o=>o.k===key)){it.keys.push({k:key,s:'en'});S.learn[it.id]=((S.learn[it.id]||[]).concat(key)).slice(-20);
+  if(raw){S.names=S.names&&typeof S.names==='object'?S.names:{};const a=(S.names[it.id]=S.names[it.id]||[]);if(!a.some(x=>x.k===key))a.push({w:String(raw).slice(0,40),k:key});if(a.length>20)a.shift();try{toast('📚 Learned “'+raw+'” = '+(it.en||it.kn),2600)}catch(e){}}}}
 function acceptPend(i,id){const p=S.pend[i],it=ITEMS.find(x=>x.id===id);if(!p||!it)return false;const st=p.st;
  const q=it.unit===st.it.unit?{k:st.k,q:st.q}:toQty(it,st.last&&st.last.n,st.last&&st.last.u);
  if(p.sd){const pi=priceInfo(Object.assign({},st,{it,k:q.k,q:q.q})),l=putLine(it,q,pi.rate);const f=pi.fix!=null?pi.fix:pi.ask;if(f!=null){l.fix=f;l.ovr=true}}else putLine(it,q,st.price);
- learnKey(it,p.ranked.key);S.pend.splice(i,1);S.paidMan=null;return true}
+ learnKey(it,p.ranked.key,p.ranked.raw);S.pend.splice(i,1);S.paidMan=null;return true}
 function doAdd(r,inner){if(!inner)snap();let ok=false,asked=null,askedU=false;const queue=[],strict=false;   /* not addressed to Sundri → only confident, fully-specified items are taken; everything else is ignored silently */
  for(const st of r.lines){const top=st.ranked[0],it=st.it;st.f=st.f.filter(x=>!x.startsWith('Unusual price'));
   if(S.bill.some(l=>l.id===it.id)&&!r.more&&!SD.addr&&top.sim<.95)continue;   /* a line already on the bill only changes when it is clearly named */
@@ -981,47 +1001,77 @@ function sundriHandle(alts,opt){alts=alts.filter(Boolean);if(!alts.length)return
  $('#sheard').textContent='“'+alts[b]+'”';$('#dbg').textContent='understood → '+r.kind+(r.kind==='add'?' ('+r.lines.map(x=>x.it.en+' '+fq(x.k,x.q)).join(', ')+')':'');
  if(!SD.awake&&!addr)return;
  SD.awake=true;SD.addr=addr;keepAwake();SD.lang=typed&&CFG.lang==='mix'?langOf(alts[b]):langOf(alts[b]);
- try{if(!(r.kind==='none'&&!SD.await&&nearAsk(r)))run(r)}catch(e){say('Error: '+e.message,1);flash('er','ಅಣ್ಣಾ ಗೊತ್ತಾಗಲಿಲ್ಲ')}finally{SD.addr=false}
+ try{const gz=SD.await?null:tabGate(r);if(gz===false){if(SD.addr)ack('wrongtab',SD.gateTo)}else{const rr=gz||r;if(!(rr.kind==='none'&&!SD.await&&nearAsk(rr)))run(rr)}}catch(e){say('Error: '+e.message,1);flash('er','ಅಣ್ಣಾ ಗೊತ್ತಾಗಲಿಲ್ಲ')}finally{SD.addr=false}
  if(SD.read&&SD.read.paused&&!SD.await)resumeRead(1200)}
 /* ===== M23 Sundri listening engine: continuous, self-restarting, echo-safe ===== */
-function SundriVoice(btn){let rec=null,running=false,wl=null,rs=0,hb=null,lastEv=Date.now(),netSaid=0,t0=0,lastErr='',goTm=0,fixAt=0,ttsBad=0,startAt=0;
+/* ===== Listening engine (rewritten): one recogniser, one state machine, one supervisor =====
+   states: idle (off) · starting (asked the browser to listen) · listening · stopping · waiting (between two sessions)
+   – it restarts itself after every session, so listening is continuous
+   – a 1-second supervisor repairs anything stuck; no state can last forever, so it can never freeze
+   – only a refused microphone permission switches it off */
+function SundriVoice(btn){
+ const E={rec:null,state:'idle',stAt:0,t0:0,lastEv:0,soundAt:0,fails:0,cap:0,tm:0,wl:null,hb:0,netSaid:0,err:'',ttsBad:0,fixAt:0};
  const ui=()=>{btn.textContent=SD.on?'⏹ Stop Sundri':'🎤 Start Sundri';btn.classList.toggle('on',SD.on)};
- const lock=async()=>{try{if(navigator.wakeLock&&SD.on)wl=await navigator.wakeLock.request('screen')}catch(e){}};
+ const lock=async()=>{try{if(navigator.wakeLock&&SD.on&&(!E.wl||E.wl.released))E.wl=await navigator.wakeLock.request('screen')}catch(e){}};
  const lang=()=>CFG.lang==='en'?'en-IN':'kn-IN';
- const onRes=(alts,fin)=>{rs=0;lastEv=Date.now();alts=(alts||[]).filter(Boolean);if(!alts.length)return;
+ const note=w=>{SD.fixes=(SD.fixes||0)+1;E.fixAt=Date.now();try{$('#dbg').textContent='self-check: '+w}catch(e){}};
+ const onRes=(alts,fin)=>{E.fails=0;E.cap=0;E.lastEv=Date.now();E.soundAt=0;alts=(alts||[]).filter(Boolean);if(!alts.length)return;
   if(fin){if(Date.now()<SD.speakUntil){SD.held.push(alts);if(SD.held.length>6)SD.held.shift()}else sundriHandle(alts)}
   else{$('#sheard').textContent=alts[0];if(!SD.awake&&toks(alts[0]).some(isWake))setSt('li','Sundri here…');clearTimeout(SD.eTm);const tx=alts[0];SD.eTm=setTimeout(()=>earlyTry(tx),480)}};
  const fatal=code=>{const m=RP[code==='audio-capture'?'nomic':'micdenied']();say(ERR[code]||'Mic error',1);flash('er',m[SD.lang==='kn'?0:2],4000);speak(m,CFG.lang==='en'?'en':'kn');stop()};
- const onErr=code=>{lastEv=Date.now();lastErr=code;if(['not-allowed','service-not-allowed','audio-capture'].includes(code))fatal(code);else if(code==='network'){say(ERR.network,1);if(Date.now()-netSaid>60000){netSaid=Date.now();const m=RP.neterr();flash('er',m[SD.lang==='kn'?0:2],3500);speak(m,CFG.lang==='en'?'en':'kn')}}};
- /* a session that lived a while (or heard something) is normal – Android ends one after every silence; only a run of instant failures stops her */
- const onEnd=()=>{running=false;if(!SD.on)return;if(Date.now()-t0>(SD.rsMin||3000))rs=0;if(++rs>12){say('Microphone keeps failing'+(lastErr?' ('+lastErr+')':'')+' – tap Start again, or open the page in Chrome / use the Android app.',1);flash('er','Mic problem · '+(lastErr||'stopped'),5000);stop();return}clearTimeout(goTm);goTm=setTimeout(()=>{goTm=0;go()},Math.min(1500,60*rs))};
- SD.rsMin=3000;SD.io={res:onRes,err:onErr,end:onEnd};SD.restart=()=>{try{rec&&rec.abort()}catch(e){}try{NATIVE()&&AndroidVoice.stop()}catch(e){}running=false;startAt=0;setTimeout(()=>go(true),150)};
- function stop(){startAt=0;SD.on=false;SD.awake=false;SD.await=null;stopRead(true);clearTimeout(SD.awakeTm);clearInterval(hb);try{rec&&rec.stop()}catch(e){}try{NATIVE()&&AndroidVoice.stop()}catch(e){}try{wl&&wl.release()}catch(e){}cutSpeech();ui();baseSt()}
- function go(force){if(!SD.on||running)return;if(!force&&startAt&&Date.now()-startAt<8000)return;   /* a start is already under way – never tear it down */
-  if(NATIVE()){try{running=true;t0=lastEv=Date.now();AndroidVoice.start(lang())}catch(e){running=false;say('Could not start microphone.',1);stop()}return}
-  try{if(force){try{rec&&(rec.onend=rec.onresult=rec.onerror=rec.onstart=null,rec.abort())}catch(e){}}const me=rec=new SR();rec.lang=lang();rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;if(!navigator.onLine&&'processLocally' in rec)rec.processLocally=true;t0=Date.now();
-  rec.onstart=()=>{if(me!==rec)return;startAt=0;running=true;t0=lastEv=Date.now();$('#dbg').textContent='mic: listening'};
-  rec.onresult=e=>{if(me!==rec)return;for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];onRes(Array.from(r).map(a=>a.transcript),r.isFinal)}};
-  rec.onerror=e=>{if(me!==rec)return;startAt=0;onErr(e.error)};
-  rec.onend=()=>{if(me!==rec)return;startAt=0;onEnd()};
-  startAt=Date.now();rec.start()}catch(e){running=false;startAt=0;lastErr='start-failed';if(++rs>12){say('Could not start microphone.',1);stop();return}clearTimeout(goTm);goTm=setTimeout(()=>{goTm=0;go()},Math.min(2000,200*rs))}}
- document.addEventListener('visibilitychange',()=>{if(SD.on&&document.visibilityState==='visible'){lock();go()}});
- btn.onclick=()=>{unlockAudio();if(!SR&&!NATIVE()){say('Speech input needs Chrome (or the Android app). You can type commands below.',1);runCheck(true);return}if(SD.on){stop();return}if(cur&&cur!==stop)cur();cur=stop;SD.on=true;rs=0;lastErr='';lock();ui();baseSt();go();runCheck(true);
-  hb=setInterval(health,1000)};ui()
- /* self-check every second: a few comparisons only, so it costs nothing – and it repairs whatever got stuck */
- function health(){if(!SD.on)return;const n=Date.now(),fix=w=>{SD.fixes=(SD.fixes||0)+1;fixAt=n;try{$('#dbg').textContent='self-check: '+w}catch(e){}};
-  try{
-   if(SD.held&&SD.held.length&&n>=SD.speakUntil+400){flushHeld();fix('released held words')}
-   if(SD.speakUntil-n>9000){SD.speakUntil=n;fix('reset stuck speaking timer')}
-   if('speechSynthesis' in window&&!NATIVE()){const ss=speechSynthesis;if(ss.paused){try{ss.resume()}catch(e){}fix('voice resumed')}
-    if(ss.speaking&&n>SD.speakUntil+4000){if(++ttsBad>=2){try{ss.cancel()}catch(e){}ttsBad=0;fix('stuck voice cleared')}}else ttsBad=0}
-   if(document.visibilityState==='visible'&&SD.on&&(!wl||wl.released)&&navigator.wakeLock)lock();
-   if(SD.await&&SD.await.t&&n>SD.await.t+60000){SD.await=null;fix('old question dropped')}
-   if(!running){if(!goTm&&(!startAt||n-startAt>8000)){go(true);if(n-fixAt>5000)fix('microphone restarted')}}
-   else if(n-lastEv>45000){try{rec&&(rec.onend=rec.onresult=rec.onerror=rec.onstart=null,rec.abort())}catch(e){}try{NATIVE()&&AndroidVoice.stop()}catch(e){}running=false;startAt=0;fix('silent microphone restarted');clearTimeout(goTm);goTm=setTimeout(()=>{goTm=0;go(true)},800)}
+ const onErr=code=>{E.lastEv=Date.now();E.err=code;
+  if(code==='not-allowed'||code==='service-not-allowed')return fatal(code);
+  if(code==='audio-capture'){if(++E.cap>=6)return fatal(code)}else E.cap=0;
+  if(code==='network'){say(ERR.network,1);if(Date.now()-E.netSaid>60000){E.netSaid=Date.now();const m=RP.neterr();flash('er',m[SD.lang==='kn'?0:2],3500);speak(m,CFG.lang==='en'?'en':'kn')}}};
+ /* drop the current recogniser completely (its late events are ignored) */
+ const kill=()=>{const r=E.rec;E.rec=null;if(r){try{r.onstart=r.onend=r.onerror=r.onresult=r.onsoundstart=r.onspeechstart=null}catch(e){}try{r.abort()}catch(e){}}try{NATIVE()&&AndroidVoice.stop()}catch(e){}};
+ const schedule=ms=>{clearTimeout(E.tm);E.state='waiting';E.tm=setTimeout(()=>{E.tm=0;start()},Math.max(0,ms))};
+ /* a session ended (Android ends one after every silence): start the next one straight away; back off only if sessions die instantly */
+ const onEnd=()=>{if(!SD.on)return;const long=Date.now()-E.t0>(SD.rsMin||3000);E.fails=long?0:E.fails+1;
+  if(E.fails>=3&&E.fails%3===0)kill();
+  if(E.fails>=10&&E.fails%10===0){say('Microphone is not responding'+(E.err?' ('+E.err+')':'')+' – still trying…',1);flash('er','Mic problem · '+(E.err||'retrying'),3000)}
+  schedule(long?120:Math.min(4000,150*Math.pow(1.6,E.fails)))};
+ SD.rsMin=3000;SD.io={res:onRes,err:onErr,end:()=>{E.state='waiting';onEnd()}};
+ SD.restart=()=>{if(!SD.on)return;kill();schedule(150)};
+ function make(){const r=new SR();r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+  r.onstart=()=>{if(E.rec!==r)return;E.state='listening';E.t0=E.lastEv=Date.now();try{$('#dbg').textContent='mic: listening'}catch(e){}};
+  r.onsoundstart=r.onspeechstart=()=>{if(E.rec!==r)return;E.soundAt=E.soundAt||Date.now()};
+  r.onresult=e=>{if(E.rec!==r)return;for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];onRes(Array.from(x).map(a=>a.transcript),x.isFinal)}};
+  r.onerror=e=>{if(E.rec!==r)return;onErr(e.error)};
+  r.onend=()=>{if(E.rec!==r)return;E.state='waiting';onEnd()};
+  return r}
+ function start(){if(!SD.on)return;
+  if(NATIVE()){try{E.state='listening';E.t0=E.lastEv=Date.now();AndroidVoice.start(lang())}catch(e){E.fails++;kill();schedule(1500)}return}
+  try{if(!E.rec)E.rec=make();const r=E.rec;r.lang=lang();if(!navigator.onLine&&'processLocally' in r)r.processLocally=true;
+   E.state='starting';E.stAt=E.t0=E.lastEv=Date.now();r.start()}
+  catch(e){E.err='start-failed';E.fails++;kill();schedule(Math.min(3000,300*E.fails))}}
+ /* gentle refresh of a long-quiet session: ask it to stop; if it will not, drop it */
+ function cycle(){E.state='stopping';E.lastEv=Date.now();
+  if(NATIVE()){try{AndroidVoice.stop()}catch(e){}schedule(300);return}
+  try{E.rec&&E.rec.stop()}catch(e){}const r=E.rec;setTimeout(()=>{if(SD.on&&E.state==='stopping'&&E.rec===r){kill();schedule(200)}},2500)}
+ function stop(){SD.on=false;SD.awake=false;SD.await=null;stopRead(true);clearTimeout(SD.awakeTm);clearTimeout(E.tm);E.tm=0;clearInterval(E.hb);E.state='idle';E.fails=0;E.cap=0;kill();try{E.wl&&E.wl.release()}catch(e){}cutSpeech();ui();baseSt()}
+ /* supervisor – runs every second; a handful of comparisons, no cost */
+ function tick(){if(!SD.on)return;const n=Date.now();try{
+   if(SD.held&&SD.held.length&&n>=SD.speakUntil+400){flushHeld();note('released held words')}
+   if(SD.speakUntil-n>9000){SD.speakUntil=n;note('reset stuck speaking timer')}
+   if('speechSynthesis' in window&&!NATIVE()){const ss=speechSynthesis;if(ss.paused){try{ss.resume()}catch(e){}note('voice resumed')}
+    if(ss.speaking&&n>SD.speakUntil+4000){if(++E.ttsBad>=2){try{ss.cancel()}catch(e){}E.ttsBad=0;note('stuck voice cleared')}}else E.ttsBad=0}
+   if(document.visibilityState==='visible')lock();
+   if(SD.await&&SD.await.t&&n>SD.await.t+60000){SD.await=null;note('old question dropped')}
+   if(E.state==='starting'){if(n-E.stAt>7000){E.fails++;kill();schedule(300);note('microphone start retried')}}
+   else if(E.state==='waiting'){if(!E.tm){schedule(0);note('microphone restarted')}}
+   else if(E.state==='idle'){schedule(0);note('microphone restarted')}
+   else if(E.state==='listening'){
+    if(E.soundAt&&n-E.soundAt>15000){E.soundAt=0;kill();schedule(300);note('heard sound but no text – restarted')}
+    else if(n-E.lastEv>45000)cycle()}
+   else if(E.state==='stopping'&&n-E.lastEv>6000){kill();schedule(200)}
    const bt=btn.textContent;if((SD.on&&bt.indexOf('Stop')<0)||(!SD.on&&bt.indexOf('Start')<0))ui()
   }catch(e){}}
- }
+ document.addEventListener('visibilitychange',()=>{if(SD.on&&document.visibilityState==='visible'){lock();if(E.state==='waiting'||E.state==='idle')schedule(0)}});
+ try{window.addEventListener('online',()=>{if(SD.on&&E.state!=='listening'&&E.state!=='starting')schedule(0)})}catch(e){}
+ btn.onclick=()=>{unlockAudio();if(!SR&&!NATIVE()){say('Speech input needs Chrome (or the Android app). You can type commands below.',1);runCheck(true);return}
+  if(SD.on){stop();return}if(cur&&cur!==stop)cur();cur=stop;SD.on=true;E.fails=0;E.cap=0;E.err='';lock();ui();baseSt();start();runCheck(true);clearInterval(E.hb);E.hb=setInterval(tick,1000)};
+ ui()}
 /* Android app (WebView) → page callbacks. The Android wrapper calls these; in a normal browser they are never used. */
 window.SimpleVoice={onResult:(a,f)=>{try{SD.io&&SD.io.res(typeof a==='string'?JSON.parse(a):a,!!f,null)}catch(e){}},onEnd:()=>{try{SD.io&&SD.io.end()}catch(e){}},onError:c=>{try{SD.io&&SD.io.err(c)}catch(e){}},
  onSpeakEnd:id=>{const f=SD.nativeCb[id];if(f){delete SD.nativeCb[id];f()}},onBack:()=>{if(SD.tab!=='bill'){setTab('bill');return true}return false}};
@@ -1236,6 +1286,18 @@ const RV3={
  delitem:r=>{const it=r.r[0].item;if(r.r[0].sim<.8)return ack('bad');SD.await={k:'deli',id:it.id,t:Date.now()+20000};ack('delq',it)},
  cust:r=>{$('#cust').value=r.name;ack('ok')}
 };
+/* ===== Tab scope: every page does its own work only (Billing → billing, Database → database, Records → records) ===== */
+const TABK={bill:['add','ops','total','final','next','clear','undo','credit','cust','remask','remnone'],items:['rateq','setrate','rateundo','review','newitem','delitem'],rec:['earn','creditq','creditors','ledger','delcred']};
+const TABOF={};for(const t in TABK)for(const k of TABK[t])TABOF[k]=t;
+const gateOn=()=>!TESTING||SD.gateTest;
+/* returns null = allowed · false = belongs to another page (blocked, SD.gateTo says where) · an object = the command re-read for this page */
+function tabGate(r){if(!gateOn()||!r)return null;const t=SD.tab,own=TABOF[r.kind];
+ if(t==='items'){
+  if(r.kind==='undo')return{kind:'rateundo',score:r.score,core:r.core,nz:r.nz,wake:r.wake};
+  if(['ops','add','remnone','remask'].includes(r.kind)){const core=r.core||[],mm=mentions(core),G=groupsOf(core).filter(g=>!g.unit&&!g.pu);
+   if(mm.length){if(core.some(x=>roles(x).delw))return{kind:'delitem',r:mm[0].r,core,nz:r.nz,wake:r.wake};
+    if(G.length&&!core.some(x=>x.u))return{kind:'setrate',r:mm[0].r,rate:G[G.length-1].v,core,nz:r.nz,wake:r.wake}}}}
+ if(own&&own!==t){SD.gateTo=own;return false}return null}
 const _run3=run;run=function(r){if(RV3[r.kind]){if(SD.read&&r.kind!=='clear')stopRead(true);SD.await=null;return RV3[r.kind](r)}return _run3(r)};
 Object.assign(RP,{
  cleared:()=>M3('ಸರಿ ಅಣ್ಣಾ, ಎಲ್ಲಾ ಅಳಿಸಿದೆ','sari annaa ella aliside','Okay bro, cleared everything'),
@@ -1257,9 +1319,10 @@ QK.push('delq');
 const EARLYK=['stop','yes','no','total','undo','repeat'];
 function earlyTry(txt){try{if(!SD.on||Date.now()<SD.speakUntil)return;const r=interpret(txt);if(!EARLYK.includes(r.kind)||r.nz.length>3||!(r.wake||SD.awake))return;SD.early={k:r.kind,t:Date.now()};sundriHandle([txt],{early:1})}catch(e){}}
 /* ---- friendly hints that rotate under the Sundri panel ---- */
-const HINTS={bill:['“ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ”','“ಒಟ್ಟು ಎಷ್ಟು?”','“ಹೊಸದು / next” – save & new bill','“ಬಾಕಿ ರಮೇಶ್” – credit','“undo” = previous state · “ಈರುಳ್ಳಿ ತೆಗಿ” = remove onion','“clear” or “save ಬೇಡ” – wipe this bill','“ಈರುಳ್ಳಿ 70 ಬೇಡ 60”'],
- items:['“ದರ ಪರಿಶೀಲಿಸು” – I read all rates','“ಸಾಕು” – stop reading','“add orange”','“ಈರುಳ್ಳಿ ಎಷ್ಟು?”','“ಟೊಮೇಟೊ 40 ಮಾಡು”','“delete orange”'],
- rec:['“ನೆನ್ನೆದು ಎಷ್ಟು?”','“Monday bill”','“ಈ ತಿಂಗಳ ಗಳಿಕೆ”','“print”  ·  “csv”  ·  “backup”','“ಸಾಲದ ಪಟ್ಟಿ” – who owes'],
+const HINTS={bill:['“ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ”','“ಒಟ್ಟು ಎಷ್ಟು?”','“ಹೊಸದು / next” – save & new bill','“ಉದ್ರಿ ರಮೇಶ್” – credit bill','“undo” = previous state · “ಈರುಳ್ಳಿ ತೆಗಿ” = remove onion','“clear” or “save ಬೇಡ” – wipe this bill','“ಈರುಳ್ಳಿ 70 ಬೇಡ 60”'],
+ items:['“add new item kiwi” – new item','“ಈರುಳ್ಳಿ ರೇಟ್ 40” – change a price','“ಈರುಳ್ಳಿ ಎಷ್ಟು?” – ask a price','“ದರ ಪರಿಶೀಲಿಸು” – I read all rates','“ಹಿಂದಿನ ರೇಟ್” – go back','“delete kiwi” – remove an item'],
+ rec:['“ಇವತ್ತು ಎಷ್ಟು?” – today’s earnings','“ನೆನ್ನೆದು ಎಷ್ಟು?”','“ಈ ತಿಂಗಳ ಗಳಿಕೆ”','“ರಮೇಶ್ 200 ಕೊಟ್ಟ” – payment','“ಸಾಲದ ಪಟ್ಟಿ” – who owes','“print”  ·  “csv”  ·  “backup”'],
+ dict:['“ಬಿಲ್ಲಿಂಗ್‌ಗೆ ಹೋಗು” – open Billing','Type a word above to teach me'],
  guide:['“system check”','“self test”','“theme” – change colours','“language english”']};
 let _hi=0;function hintTick(){try{const e=document.getElementById('hint');if(!e)return;const L=HINTS[SD.tab]||HINTS.bill;e.textContent='🎤 Try: '+L[_hi++%L.length]}catch(x){}}
 function initV3(){try{const h=document.createElement('div');h.id='hint';const a=document.getElementById('sheard');if(a&&a.parentNode)a.parentNode.insertBefore(h,a.nextSibling);hintTick();setInterval(hintTick,6000)}catch(e){}
@@ -1292,6 +1355,7 @@ function handleAwait4(A,r,Y,N,num){
   case 'repok':{if(Y){SD.await=null;ack('ok');return true}if(N){SD.await=null;ack('again');return true}return false}
  }return null}
 Object.assign(RP,{
+ wrongtab:t=>{const n=TABN[t]||['','']; return M3('ಅಣ್ಣಾ, ಅದು '+n[0]+' ಪುಟದಲ್ಲಿ ಹೇಳಿ','annaa, adu '+n[1]+' pustadalli heli','That belongs on the '+n[1]+' page, bro – open it first')},
  near:w=>M3('ಅಣ್ಣಾ, “'+w+'” ಅಂತಾನಾ?','annaa, “'+w+'” antaanaa?','Did you mean “'+w+'”, bro?'),
  again:()=>M3('ಅಣ್ಣಾ ಗೊತ್ತಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ','annaa gottaagalilla matte heli',"Didn't get that, bro. Please say it again"),
  yn:()=>M3('ಹೌದಾ ಅಥವಾ ಬೇಡವಾ ಅಣ್ಣಾ?','houdaa athavaa bedavaa annaa','Yes or no, bro?'),
@@ -1363,30 +1427,38 @@ function renderDues(){
 let _dq='';
 function renderDict(){const box=$('#dlist');if(!box)return;const a=document.activeElement;if(a&&(a.id==='dword'||a.id==='dsearch')&&box.dataset.built==='1'&&_dq===($('#dsearch').value||''))return;
  const sel=$('#dgrp');if(sel&&!sel.options.length)sel.innerHTML=DG.map(g=>'<option value="'+g[0]+'">'+esc(g[1])+'</option>').join('');
+ const it=$('#dit');if(it&&(it.options.length!==S.cat.length)){const v=it.value;it.innerHTML=S.cat.map(c=>'<option value="'+esc(c.id)+'">'+esc((c.en||'')+(c.kn?' · '+c.kn:''))+'</option>').join('');if(v)it.value=v}
  const q=loose($('#dsearch').value||'');_dq=$('#dsearch').value||'';let n=0,h='';
+ {const NM=[];for(const c of S.cat){const dflt=[c.en,c.kn,...(((DEF.find(d=>d[0]===c.id)||[])[4])||[])].filter(Boolean),al=(c.al||[]).filter(w=>w&&!dflt.includes(w)),ln=(S.names&&S.names[c.id])||[];const all=[...dflt,...al,...ln.map(x=>x.w)];if(q&&!all.some(w=>loose(w).includes(q))&&!(c.en||'').toLowerCase().includes(q))continue;
+   NM.push('<div class="sm" style="margin:3px 0"><b>'+esc(c.en||c.kn)+'</b> '+dflt.filter((w,i)=>dflt.indexOf(w)===i).map(w=>'<span class="chip">'+esc(w)+'</span>').join('')+al.map(w=>'<span class="chip me">'+esc(w)+'<button data-a="ndel" data-id="'+esc(c.id)+'" data-w="'+esc(w)+'" data-t="al" title="Remove">✕</button></span>').join('')+ln.map(x=>'<span class="chip me" title="learned">'+esc(x.w)+'<button data-a="ndel" data-id="'+esc(c.id)+'" data-w="'+esc(x.k)+'" data-t="ln" title="Remove">✕</button></span>').join('')+'</div>')}
+  if(NM.length){n++;h+='<div class="card"><b>🥬 Item names</b> <span class="sm">other names Sundri knows for each database item · coloured = yours / learned</span>'+NM.join('')+'</div>'}}
  for(const g of DG){const my=(S.dict&&S.dict[g[0]])||[],base=dgWords(g);const hit=w=>!q||loose(w).includes(q)||(g[1].toLowerCase().includes(q));
   const mine=my.filter(hit),def=base.filter(hit);if(q&&!mine.length&&!def.length)continue;n++;
   const chips=mine.map(w=>'<span class="chip me">'+esc(w)+'<button data-a="ddel" data-g="'+g[0]+'" data-w="'+esc(w)+'" title="Remove">✕</button></span>').join('')+def.slice(0,q?60:14).map(w=>'<span class="chip">'+esc(w)+'</span>').join('');
   const more=!q&&def.length>14?'<details><summary class="sm">＋ '+(def.length-14)+' more words</summary>'+def.slice(14).map(w=>'<span class="chip">'+esc(w)+'</span>').join('')+'</details>':'';
   h+='<div class="card"><b>'+esc(g[1])+'</b> <span class="sm">'+esc(g[2])+' · '+(base.length+my.length)+' words'+(my.length?' · '+my.length+' yours':'')+'</span><div>'+chips+'</div>'+more+'</div>'}
  box.innerHTML=h||'<div class="sm card">No word matches “'+esc($('#dsearch').value)+'”.</div>';box.dataset.built='1'}
+function nameAdd(){const id=$('#dit').value,w=($('#diw').value||'').trim(),c=S.cat.find(x=>x.id===id);let m='';
+ if(!c)m='Pick an item first.';else if(!w||w.length<2||w.length>30||/\d/.test(w))m='Type a name of 2–30 letters.';
+ else{const k=skel(translit(norm(w))).replace(/ /g,'');const clash=ITEMS.find(it=>it.keys.some(o=>o.k===k));if(clash){m='“'+w+'” already means '+(clash.en||clash.kn)+'.'}else{c.al=(c.al||[]).concat(w);buildItems();save();m='Added “'+w+'” as another name for '+(c.en||c.kn)+'.';$('#diw').value='';toast('📚 '+m,2600)}}
+ $('#dmsg').textContent=m;$('#dmsg').style.color=/^Added/.test(m)?'#1a7f37':'#b3261e';render()}
 function dictAdd(){const w=$('#dword').value,g=$('#dgrp').value,z=addDictWord(w,g);$('#dmsg').textContent=z.msg;$('#dmsg').style.color=z.ok?'#1a7f37':'#b3261e';if(z.ok){$('#dword').value='';toast('📚 '+z.msg,2600);ack('ok')}render()}
 function render(){try{if(sweepDues())save()}catch(e){}for(const f of [renderBill,renderItems,()=>{if(SD.tab==='rec')renderRec()},()=>{if(SD.tab==='dict')renderDict()}]){try{f()}catch(e){console.error(e);say('Display error: '+e.message,1)}}}   /* each section isolated: one failure can never freeze the others */
 function applyPanel(){$('#totbar').hidden=SD.tab!=='bill';$('#cmd').placeholder='Type a command…'}
 function setTab(t){try{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}catch(e){}
  if(t==='rec'&&!SD.recTouched){const n=new Date();try{$('#fd').value=ymd(n);$('#fmo').value=ymd(n).slice(0,7)}catch(e){}}   /* always open Records on today / this month unless the owner picked a period */
- SD.tab=t;for(const x of['bill','items','rec','dict','guide'])$('#v-'+x).hidden=x!==t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));applyPanel();render();try{window.scrollTo(0,0)}catch(e){}}
+ SD.tab=t;for(const x of['bill','items','rec','dict','guide'])$('#v-'+x).hidden=x!==t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));applyPanel();render();try{hintTick()}catch(e){}try{window.scrollTo(0,0)}catch(e){}}
 /* ===== M26 Reports: period filter, CSV download, print / PDF, backup & restore ===== */
 function csvOf(L){const q=s=>'"'+String(s).replace(/"/g,'""')+'"',rows=[['Date','Time','Bill','Customer','Credit','Item','Quantity','Unit','Actual rate','Item amount','Item discount','Bill actual','Bill paid']];
  for(const b of L){const d=new Date(b.ts),act=b.act!=null?b.act:b.total,pd=b.paid!=null?b.paid:b.total;
   (b.lines.length?b.lines:[{}]).forEach((l,i)=>rows.push([ymd(d),d.toTimeString().slice(0,5),String(b.id).slice(-6),b.name||'',b.credit?'Yes':'No',l.en||'',l.k==='w'?finite(l.q)/1000:finite(l.q),l.k==='w'?'kg':'pc',l.db!=null?l.db/100:'',finite(l.a)/100,finite(l.d)/100,i?'':act/100,i?'':pd/100]))}
  return'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')}
 function download(name,text,type){try{if(window.AndroidVoice&&AndroidVoice.saveFile){AndroidVoice.saveFile(name,text,type||'text/plain');say('Saved to Downloads: '+name);return}}catch(e){}try{const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){say('Download failed.',1)}}
-function exportAll(){download('simple-backup-'+ymd(new Date())+'.json',JSON.stringify({app:'simple',version:'1.0',cat:S.cat,bills:S.bills,dues:S.dues,settled:S.settled,learn:S.learn,dict:S.dict,freq:S.freq},null,1),'application/json')}
+function exportAll(){download('simple-backup-'+ymd(new Date())+'.json',JSON.stringify({app:'simple',version:'1.0',cat:S.cat,bills:S.bills,dues:S.dues,settled:S.settled,learn:S.learn,dict:S.dict,names:S.names,freq:S.freq},null,1),'application/json')}
 function importAll(text){let o;try{o=JSON.parse(text)}catch(e){return say('That file is not a valid backup.',1)}
  if(!isObj(o)||!(o.bills||o.cat||o.dues))return say('That file is not a Simple / Sabzi backup.',1);
  if(!confirm('Replace the current items, bills and credit accounts with this backup?'))return;
- if(Array.isArray(o.cat)&&cleanCat(o.cat).length)S.cat=cleanCat(o.cat);if(Array.isArray(o.bills))S.bills=cleanBills(o.bills);if(isObj(o.dues))S.dues=cleanDues(o.dues);if(Array.isArray(o.settled))S.settled=o.settled;if(isObj(o.learn))S.learn=o.learn;if(isObj(o.dict)){S.dict={};for(const k in o.dict)if(Array.isArray(o.dict[k]))S.dict[k]=o.dict[k].filter(x=>typeof x==='string').slice(0,60);applyDict()}if(isObj(o.freq))S.freq=o.freq;
+ if(Array.isArray(o.cat)&&cleanCat(o.cat).length)S.cat=cleanCat(o.cat);if(Array.isArray(o.bills))S.bills=cleanBills(o.bills);if(isObj(o.dues))S.dues=cleanDues(o.dues);if(Array.isArray(o.settled))S.settled=o.settled;if(isObj(o.learn))S.learn=o.learn;if(isObj(o.names)){S.names={};for(const k in o.names)if(Array.isArray(o.names[k]))S.names[k]=o.names[k].filter(x=>x&&typeof x.w==='string'&&typeof x.k==='string').slice(0,20)}if(isObj(o.dict)){S.dict={};for(const k in o.dict)if(Array.isArray(o.dict[k]))S.dict[k]=o.dict[k].filter(x=>typeof x==='string').slice(0,60);applyDict()}if(isObj(o.freq))S.freq=o.freq;
  buildItems();save();render();say('Backup restored.')}
 /* ===== M27 Command catalogue (the drop-down) ===== */
 const CMDS=[['Call / control',['ಸುಂದ್ರಿ','Sundri','hi Sundri','hey Sundri','ಹಾಯ್ ಸುಂದ್ರಿ','ಹಲೋ ಸುಂದ್ರಿ','ಸುಂದ್ರಿ ವಿಶ್ರಾಂತಿ','Sundri rest','ಸುಂದ್ರಿ ಸಹಾಯ','ಅನ್ಡೂ','ಈರುಳ್ಳಿ ತೆಗಿ','remove tomato','ತೆಗಿ','ಈರುಳ್ಳಿ ಸಾಕು','ರಮೇಶ ಕೊಟ್ಟಿದ್ದಾನೆ','remove ramesh','ramesh paid 200','ಸುಂದ್ರಿ 60','ಸುಂದ್ರಿ 1 ನಿಮಿಷ ತಾಳು','undo']],
@@ -1397,7 +1469,7 @@ const CMDS=[['Call / control',['ಸುಂದ್ರಿ','Sundri','hi Sundri','hey
 function buildCmds(){$('#cmds').innerHTML='<option value="">▾ Commands list (pick one to test)</option>'+CMDS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('')}
 /* ===== M28 Events ===== */
 let armed=-1,editId=null;
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-a="ddel"]');if(!b)return;if(delDictWord(b.dataset.g,b.dataset.w)){$('#dmsg').textContent='Removed “'+b.dataset.w+'”.';$('#dmsg').style.color='';render()}});
+document.addEventListener('click',e=>{const nb=e.target.closest('button[data-a="ndel"]');if(nb){const c=S.cat.find(x=>x.id===nb.dataset.id);if(c){if(nb.dataset.t==='al')c.al=(c.al||[]).filter(x=>x!==nb.dataset.w);else{const k=nb.dataset.w;S.learn[c.id]=(S.learn[c.id]||[]).filter(x=>x!==k);if(S.names&&S.names[c.id])S.names[c.id]=S.names[c.id].filter(x=>x.k!==k)}buildItems();save();$('#dmsg').textContent='Name removed.';$('#dmsg').style.color='';render()}return}const b=e.target.closest('button[data-a="ddel"]');if(!b)return;if(delDictWord(b.dataset.g,b.dataset.w)){$('#dmsg').textContent='Removed “'+b.dataset.w+'”.';$('#dmsg').style.color='';render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
  try{
  if(a==='tab'){setTab(b.dataset.t);return}   /* Records opens silently – Sundri only reports when asked */
@@ -1407,7 +1479,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='rej')S.pend.splice(i,1);
  else if(a==='settle'){ledgerCommit(b.dataset.n,'pay',balance(b.dataset.n),'Settled in full');return}
  else if(a==='ied'){const c=S.cat[i];editId=c.id;$('#in-en').value=c.en;$('#in-kn').value=c.kn;$('#in-al').value=(c.al||[]).join(', ');$('#in-un').value=c.unit;$('#in-pr').value=c.rs;$('#ititle').textContent='Edit item';return}
- else if(a==='idel'){if(armed===i){delete S.learn[S.cat[i].id];S.cat.splice(i,1);armed=-1;buildItems()}else{armed=i;say('Tap ✕ again to delete this item.',1);return}}
+ else if(a==='idel'){if(armed===i){delete S.learn[S.cat[i].id];delete S.names[S.cat[i].id];S.cat.splice(i,1);armed=-1;buildItems()}else{armed=i;say('Tap ✕ again to delete this item.',1);return}}
  else{snap();const l=S.bill[i];if(!l)return;const st=l.k==='w'?250:1;l.src='m';if(l.fix!=null){l.paise=Math.round(l.fix*(l.k==='w'?1000:1)/l.q);l.fix=null}if(a==='up')l.q+=st;if(a==='dn')l.q-=st;if(a==='del'||l.q<=0){S.excl.push(l.id);S.bill.splice(i,1)}S.paidMan=null}
  save();render()}catch(x){say('Error: '+x.message,1)}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.a==='irate'){const c=S.cat[+t.dataset.i],v=+t.value;if(c&&v>0&&v<=100000){SD.prevRate={id:c.id,old:c.rs};c.rs=v;buildItems();save();say(c.en+' rate changed to ₹'+v)}else say('Enter a rate above 0.',1);renderItems()}});
@@ -1436,7 +1508,7 @@ $('#isave').onclick=()=>{const en=$('#in-en').value.trim(),kn=$('#in-kn').value.
  editId=null;$('#ititle').textContent='Add item';buildItems();save();render();['in-en','in-kn','in-al','in-pr'].forEach(x=>$('#'+x).value='');say('Item saved.')};
 $('#rvw').onclick=()=>{if(!SD.on){say('Tap Start Sundri first, then try again.',1);return}SD.awake=true;keepAwake();SD.addr=true;try{reviewStep(0)}finally{SD.addr=false}};
 ['fm','fd','fmo','f1','f2'].forEach(x=>$('#'+x).onchange=()=>{SD.recTouched=true;renderRec()});
-$('#dadd').onclick=dictAdd;$('#dword').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();dictAdd()}};$('#dsearch').oninput=()=>{$('#dlist').dataset.built='';render()};
+$('#dadd').onclick=dictAdd;$('#diadd').onclick=nameAdd;$('#diw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nameAdd()}};$('#dword').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();dictAdd()}};$('#dsearch').oninput=()=>{$('#dlist').dataset.built='';render()};
 $('#rspeak').onclick=()=>{const R=recRange();SD.lang=CFG.lang==='en'?'en':'kn';speakEarn('sel',[R.a,R.z])};
 $('#rprint').onclick=()=>{try{if(window.AndroidVoice&&AndroidVoice.printPage){AndroidVoice.printPage();return}window.print()}catch(e){say('Printing is not available here.',1)}};
 $('#rcsv').onclick=()=>{const R=recRange();download('simple-report-'+(R.a||'all')+(R.z&&R.z!==R.a?'_to_'+R.z:'')+'.csv',csvOf(billsIn(R.a,R.z).sort((x,y)=>x.id-y.id)),'text/csv;charset=utf-8')};
@@ -1444,8 +1516,8 @@ $('#ladd').onclick=()=>ledgerCommit($('#ln').value,'due',Math.round(+$('#la').va
 $('#exp').onclick=exportAll;$('#impb').onclick=()=>$('#imp').click();
 $('#imp').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importAll(String(r.result));r.onerror=()=>say('Could not read the file.',1);r.readAsText(f);e.target.value=''};
 /* ===== M29 Self-test (never touches saved data) ===== */
-function selfTest(){const R=[],bk=JSON.stringify({bill:S.bill,bills:S.bills,dues:S.dues,settled:S.settled,cat:S.cat,pend:S.pend,undo:S.undo,paidMan:S.paidMan,auto:S.auto,notes:S.notes,excl:S.excl,conv:S.conv,freq:S.freq,learn:S.learn}),sdb={on:SD.on,await:SD.await,rateCtx:SD.rateCtx,focus:SD.focus,tab:SD.tab,awake:SD.awake,prevRate:SD.prevRate},mute=CFG.mute,lg=CFG.lang;
- TESTING=true;S.freq={};S.learn={};S.bill=[];S.pend=[];CFG.mute=true;SD.tab='bill';
+function selfTest(){const R=[],bk=JSON.stringify({bill:S.bill,bills:S.bills,dues:S.dues,settled:S.settled,cat:S.cat,pend:S.pend,undo:S.undo,paidMan:S.paidMan,auto:S.auto,notes:S.notes,excl:S.excl,conv:S.conv,freq:S.freq,learn:S.learn,names:S.names,dict:S.dict}),sdb={on:SD.on,await:SD.await,rateCtx:SD.rateCtx,focus:SD.focus,tab:SD.tab,awake:SD.awake,prevRate:SD.prevRate},mute=CFG.mute,lg=CFG.lang;
+ TESTING=true;S.freq={};S.learn={};S.names={};S.bill=[];S.pend=[];CFG.mute=true;SD.tab='bill';
  let grp='General';const ok=(c,t)=>R.push((c?'PASS ':'FAIL ')+'['+grp+'] '+t);
  const Lin=(id,q,paise,db)=>({id,en:id,kn:'',k:'w',q,paise,db:db||paise,fix:null,src:'m'});
  const bill654=()=>{S.bill=[Lin('onion',6000,10900,3500)];SD.focus='onion'};
@@ -1613,6 +1685,24 @@ grp='Database';SD.await=null;S.pend=[];voice('ಸುಂದ್ರಿ ದರ ಪ�
   SD.nearNo={};SD.nearT=0;S.dict={};applyDict();setTab('bill');S.bill=[];voice('ಸುಂದ್ರಿ ಹೆಂಡತಿ');ok(!SD.await,'near-match: ordinary words are not questioned');
   {let c=0;const o=speakEarn;speakEarn=function(){c++;return o.apply(this,arguments)};try{SD.on=true;setTab('items');navTo('rec');ok(c===0,'Records page: opening it by voice does not read the earnings');setTab('bill');try{const b=document.querySelector('.tabs button[data-t="rec"]');b&&b.click()}catch(e){}ok(c===0,'Records page: tapping the tab does not read the earnings');SD.on=false;voice('ಸುಂದ್ರಿ ಇವತ್ತು ಎಷ್ಟು');ok(c>0,'Records page: earnings are told when asked')}finally{speakEarn=o;SD.on=false}}
   S.dict={};try{const o=JSON.parse(d0);if(o&&typeof o==='object')S.dict=o}catch(e){}applyDict();setTab('bill')}
+ grp='Checks tabs';{SD.gateTest=true;SD.awake=true;const rst=()=>{SD.await=null;S.bill=[];S.pend=[];SD.last='';SD.lastT=0};
+  rst();setTab('items');voice('ಸುಂದ್ರಿ onion 2 kg');ok(!S.bill.length,'Database page: a billing line is not added to the bill');
+  rst();setTab('bill');voice('ಸುಂದ್ರಿ onion rate 40');ok(!SD.await,'Billing page: a rate command is not run');
+  rst();setTab('items');voice('ಸುಂದ್ರಿ onion 40');ok(SD.await&&SD.await.k==='rate'&&SD.await.rate===40,'Database page: “onion 40” asks to change the price');SD.await=null;
+  rst();setTab('items');voice('ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ರೇಟ್ 45');ok(SD.await&&SD.await.k==='rate','Database page: “ಈರುಳ್ಳಿ ರೇಟ್ 45” asks to change the price');SD.await=null;
+  rst();setTab('items');voice('ಸುಂದ್ರಿ add new item kiwi 120 per kg');ok(SD.await||S.cat.some(c=>/kiwi/i.test(c.en)),'Database page: “add new item kiwi 120 per kg” starts the new-item flow');SD.await=null;
+  rst();setTab('items');voice('ಸುಂದ್ರಿ delete onion');ok(SD.await&&SD.await.k==='deli','Database page: “delete onion” asks to delete the item');SD.await=null;
+  rst();setTab('rec');voice('ಸುಂದ್ರಿ onion 2 kg');ok(!S.bill.length,'Records page: billing words are ignored');
+  rst();setTab('bill');voice('ಸುಂದ್ರಿ onion 2 kg');ok(S.bill.length===1,'Billing page: billing works');
+  {let c=0;const o=speakEarn;speakEarn=function(){c++;return o.apply(this,arguments)};try{rst();setTab('bill');voice('ಸುಂದ್ರಿ ಇವತ್ತು ಎಷ್ಟು');ok(c===0,'Billing page: earnings are not run here');setTab('rec');voice('ಸುಂದ್ರಿ ಇವತ್ತು ಎಷ್ಟು');ok(c>0,'Records page: earnings are told when asked')}finally{speakEarn=o}}
+  rst();setTab('items');voice('ಸುಂದ್ರಿ go to billing');ok(SD.tab==='bill','navigation works from every page');
+  rst();setTab('rec');voice('ಸುಂದ್ರಿ ಹೊಸದು');ok(SD.tab==='rec','Records page: “next bill” is not run here');
+  SD.gateTest=false;rst();setTab('bill')}
+ grp='Checks learn names';{S.names={};S.learn={};buildItems();SD.awake=true;SD.await=null;S.bill=[];S.pend=[];SD.last='';SD.lastT=0;voice('ಸುಂದ್ರಿ tamato ಎರಡು ಕೆಜಿ');
+  ok(S.pend.length===1&&!S.bill.length,'unsure word: asked before anything is added');voice('ಹೌದು');
+  ok(S.bill.length===1&&S.bill[0].id==='tomato','unsure word: yes → tomato is billed');ok((S.names.tomato||[]).some(x=>x.w==='tamato'),'unsure word: yes → “tamato” is saved as another name of tomato');
+  S.bill=[];S.pend=[];SD.last='';SD.lastT=0;voice('ಸುಂದ್ರಿ tamato ಒಂದು ಕೆಜಿ');ok(S.bill.length===1&&!S.pend.length,'learned name: next time it is billed without asking');
+  S.names={};S.learn={};S.bill=[];S.pend=[];SD.last='';SD.lastT=0;buildItems();voice('ಸುಂದ್ರಿ tamato ಎರಡು ಕೆಜಿ');voice('ಬೇಡ');ok(!(S.names.tomato||[]).length&&!S.bill.length,'unsure word: no → nothing added, nothing learned');S.names={};S.learn={};S.pend=[];S.bill=[];buildItems()}
  grp='Checks checks';{const L=sysCheck();ok(L.length>=5&&L.every(x=>x.msg&&x.label),'start-up check produces '+L.length+' checks with spoken messages')}
  S.bill=[];S.pend=[];SD.await=null;
  /* ---- not understood / chatter ---- */
